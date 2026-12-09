@@ -9,7 +9,7 @@ export function validateProposal(rawInput, existingProposals = []) {
     errors.push("Event title must be between 3 and 50 characters.");
   }
 
-  if (!Number.isInteger(attendees) || attendees < 10 || attendees > 200) {
+  if (rawInput.attendees === "" || !Number.isInteger(attendees) || attendees < 10 || attendees > 200) {
     errors.push("Expected attendees must be a whole number between 10 and 200.");
   }
 
@@ -20,7 +20,8 @@ export function validateProposal(rawInput, existingProposals = []) {
   if (!dateStr) {
     errors.push("Event date is required.");
   } else {
-    const selectedDate = new Date(dateStr);
+    const [year, month, day] = dateStr.split("-").map(Number);
+    const selectedDate = new Date(year, month - 1, day);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     if (Number.isNaN(selectedDate.getTime()) || selectedDate <= today) {
@@ -28,8 +29,9 @@ export function validateProposal(rawInput, existingProposals = []) {
     }
   }
 
+  const normalizedTitle = title.toLowerCase();
   const isDuplicate = existingProposals.some(
-    (item) => item.eventTitle === title && item.eventDate === dateStr
+    (item) => item.eventTitle.toLowerCase() === normalizedTitle && item.eventDate === dateStr
   );
   if (isDuplicate) {
     errors.push("Duplicate proposal detected for this title and date.");

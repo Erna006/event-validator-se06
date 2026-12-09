@@ -17,7 +17,12 @@ function loadProposals() {
 }
 
 function saveProposals(list) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function renderTable(proposals) {
